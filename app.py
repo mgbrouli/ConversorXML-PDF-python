@@ -8,35 +8,48 @@ from pdf_generator import generate_pdf
 
 
 def selecionar_xml():
-    arquivo = filedialog.askopenfilename(
+    global arquivos_xml
+
+    arquivos_xml = filedialog.askopenfilenames(
         title="Selecionar arquivo XML",
         filetypes=[("Arquivos XML", "*.xml")]
     )
-    if arquivo:
-        entrada_var.set(arquivo)
+    if arquivos_xml:
+        entrada_var.set(f"{len(arquivos_xml)} arquivos(s) selecionados(s)")
 
 
 def converter():
-    xml_path = entrada_var.get()
-
-    if not xml_path or not os.path.exists(xml_path):
+    if not arquivos_xml:
         messagebox.showerror("Error", "Seleciona um arquivo XML valido")
         return
-    try:
-        data = parse_xml(xml_path)
+    
+    os.makedirs("output", exist_ok=True)
+    sucesso = 0
+    erros = 0
 
-        os.makedirs("output", exist_ok=True)
-        nome_base = os.path.splitext(os.path.basename(xml_path))[0]
-        saida_pdf = os.path.join("output", nome_base + ".pdf")
+    for xml_path in arquivos_xml:
 
-        generate_pdf(data, saida_pdf)
 
-        messagebox.showinfo(
-            "Sucesso",
-            f"PDF gerado com sucesso!\n\nArquivo:\n{saida_pdf}"
-        )
-    except Exception as e:
-        messagebox.showerror("Error", f"Ocorreu um erro: \n{str(e)}")
+        try:
+            data = parse_xml(xml_path)
+
+            
+            nome_base = os.path.splitext(os.path.basename(xml_path))[0]
+            saida_pdf = os.path.join("output", nome_base + ".pdf")
+
+            generate_pdf(data, saida_pdf)
+            sucesso += 1
+
+            
+        except Exception as e:
+            print(f"Erro em {xml_path}: {e}")
+            erros +=1
+
+    messagebox.showinfo(
+        "Finalizdo",
+        f"Convertidos: {sucesso}\nErros: {erros}"
+    )
+            
 
 
 #-------------------Janela--------------------------
