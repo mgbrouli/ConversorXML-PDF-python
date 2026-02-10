@@ -1,25 +1,64 @@
-from parser import parse_xml
-from pdf_generator import generate_pdf
+import tkinter as tk
+from tkinter import filedialog, messagebox
 import os
 
+from parser import parse_xml
+from pdf_generator import generate_pdf
 
-def main():
-    xml_file = input("Caminho do XML: ").strip()
 
-    if not os.path.exists(xml_file):
-        print("Arquivo não encontrado.")
+
+def selecionar_xml():
+    arquivo = filedialog.askopenfilename(
+        title="Selecionar arquivo XML",
+        filetypes=[("Arquivos XML", "*.xml")]
+    )
+    if arquivo:
+        entrada_var.set(arquivo)
+
+
+def converter():
+    xml_path = entrada_var.get()
+
+    if not xml_path or not os.path.exists(xml_path):
+        messagebox.showerror("Error", "Seleciona um arquivo XML valido")
         return
-    
-    data = parse_xml(xml_file)
+    try:
+        data = parse_xml(xml_path)
 
-    os.makedirs("output", exist_ok=True)
+        os.makedirs("output", exist_ok=True)
+        nome_base = os.path.splitext(os.path.basename(xml_path))[0]
+        saida_pdf = os.path.join("output", nome_base + ".pdf")
 
-    base_name = os.path.splitext(os.path.basename(xml_file))[0]
-    output_pdf = os.path.join("output", base_name + ".pdf")
+        generate_pdf(data, saida_pdf)
 
-    generate_pdf(data, output_pdf)
+        messagebox.showinfo(
+            "Sucesso",
+            f"PDF gerado com sucesso!\n\nArquivo:\n{saida_pdf}"
+        )
+    except Exception as e:
+        messagebox.showerror("Error", f"Ocorreu um erro: \n{str(e)}")
 
-    print(f"PDF gerado com sucesso: {output_pdf}")
 
-if __name__ == "__main__":
-    main()
+#-------------------Janela--------------------------
+janela = tk.Tk()
+janela.title("Xml para PDF")
+janela.geometry("420x180")
+janela.resizable(False, False)
+
+#-------------------Layout-------------------------
+
+frame = tk.Frame(janela, padx=15, pady=15)
+frame.pack(fill="both", expand=True)
+
+tk.Label(frame, text="Arquivo XML: ").pack(anchor="w")
+
+entrada_var = tk.StringVar()
+entrada = tk.Entry(frame, textvariable=entrada_var)
+entrada.pack(fill="x", pady=5)
+
+tk.Button(frame, text="Selecionar XML",
+          command=selecionar_xml).pack(pady=5)
+tk.Button(frame, text="Converter para PDF",
+          command=converter).pack(pady=10)
+
+janela.mainloop()
