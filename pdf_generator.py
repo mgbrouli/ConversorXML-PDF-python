@@ -13,13 +13,14 @@ def generate_pdf(data, output_path):
     y -= 30
 
     for tag, value in data:
-        if y < 40:
+        if y < 60:
             c.showPage()
-            c.setFont("Helvetica", 10)
+            c.setFont("Helvetica", 9)
             y = height - 40
 
-        line = f"{tag}: {value}"
-        c.drawString(40, y, line[:120])
-        y -= 14
+        c.rect(35, y - 12, width - 70, 14, stroke=1, fill=0)
+        c.drawString(40, y -10 , f"{tag}: {value[:100]}")
+
+        y -= 18
 
     c.save()
