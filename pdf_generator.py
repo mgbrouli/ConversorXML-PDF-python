@@ -19,7 +19,7 @@ def generate_pdf(data, output_path):
             y = height - 40
 
         line = f"{tag}: {value}"
-        c.drawString(40, y, license[:120])
+        c.drawString(40, y, line[:120])
         y -= 14
 
     c.save()

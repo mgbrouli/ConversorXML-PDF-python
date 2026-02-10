@@ -13,7 +13,9 @@ def main():
     data = parse_xml(xml_file)
 
     os.makedirs("output", exist_ok=True)
-    output_pdf = os.path.join("output", "resultado.pdf")
+
+    base_name = os.path.splitext(os.path.basename(xml_file))[0]
+    output_pdf = os.path.join("output", base_name + ".pdf")
 
     generate_pdf(data, output_pdf)
 
